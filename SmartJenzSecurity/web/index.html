@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>SmartJenzSecurity | Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <section class="auth-screen" id="authScreen" hidden aria-labelledby="authTitle">
+      <form class="auth-card" id="authForm">
+        <span class="brand-mark auth-brand" aria-hidden="true">S</span>
+        <p class="eyebrow">Jenz Villa Private Resort</p>
+        <h1 id="authTitle">Sign in</h1>
+        <p class="auth-description" id="authDescription">Sign in to your SmartJenzSecurity account.</p>
+        <div id="authFields"></div>
+        <p class="auth-error" id="authError" role="alert" hidden></p>
+        <button class="button button-primary auth-submit" id="authSubmit" type="submit">Sign in</button>
+      </form>
+    </section>
+    <video id="cameraSource" class="camera-source" autoplay muted playsinline aria-hidden="true"></video>
+    <div class="app-shell" id="appShell" hidden>
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" data-page="Dashboard" aria-label="SmartJenzSecurity dashboard home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-name">SmartJenz<span>Security</span><small>Jenz Villa Private Resort</small></span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <span class="nav-caption">WORKSPACE</span>
+          <button class="nav-link active" data-page="Dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+          <button class="nav-link" data-page="Rooms and Devices"><span class="nav-icon">⌂</span>Rooms and Devices</button>
+          <button class="nav-link" data-page="Users and Roles"><span class="nav-icon">♙</span>Users and Roles</button>
+          <button class="nav-link" data-page="Guest Stays"><span class="nav-icon">▣</span>Guest Stays</button>
+          <button class="nav-link" data-page="Lighting Schedules"><span class="nav-icon">☼</span>Lighting Schedules</button>
+          <span class="nav-caption nav-caption-spaced">MONITORING</span>
+          <button class="nav-link" data-page="Audit Logs"><span class="nav-icon">≡</span>Audit Logs</button>
+          <button class="nav-link" data-page="Reports"><span class="nav-icon">▤</span>Reports</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="connection">
+            <span class="connection-summary"><span class="connection-dot" id="connectionDot"></span><span><b id="connectionTitle">Demo mode</b><small id="connectionDetail">Not connected to Arduino</small></span></span>
+            <button class="connection-button" id="serialConnectButton" type="button">Connect USB</button>
+          </div>
+          <button class="profile-button" type="button">
+            <span class="avatar" id="profileAvatar">U</span><span class="profile-name"><b id="profileName">Account</b><small id="profileRole">Signed in</small></span><span class="profile-more">Log out</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="breadcrumbs"><button class="menu-button" id="menuButton" aria-label="Toggle navigation">☰</button><span>Workspace</span><span class="crumb-divider">/</span><b id="breadcrumbCurrent">Dashboard</b></div>
+          <div class="topbar-actions"><span class="system-status"><i id="systemStatusDot"></i><span id="systemStatusText">Demo data</span></span><span class="topbar-divider"></span><button class="icon-button notification-button" aria-label="Notifications">♧<span class="notification-count" id="notificationCount">0</span></button><button class="top-avatar" id="topAvatar" title="Account">U</button><button class="button button-small" id="logoutButton" type="button">Sign out</button></div>
+        </header>
+
+        <main class="content" id="mainContent" tabindex="-1"></main>
+        <footer class="footer"><span>SmartJenzSecurity <span class="footer-dot">·</span> Jenz Villa Private Resort</span><span>Local dashboard demo <span class="footer-dot">·</span> <span id="currentYear"></span></span></footer>
+      </div>
+    </div>
+    <nav class="guest-mobile-nav" aria-label="Guest navigation">
+      <button class="guest-nav-link active" data-page="Dashboard" type="button"><span class="guest-nav-icon" aria-hidden="true">⌂</span>Home</button>
+      <button class="guest-nav-link" data-page="Guest History" type="button"><span class="guest-nav-icon" aria-hidden="true">◷</span>History</button>
+      <button class="guest-nav-link" data-page="Guest Alerts" type="button"><span class="guest-nav-icon" aria-hidden="true">♧</span>Alerts<span class="guest-nav-count" id="guestAlertCount" hidden>0</span></button>
+      <button class="guest-nav-link" data-page="Guest Profile" type="button"><span class="guest-nav-icon" aria-hidden="true">♙</span>Profile</button>
+    </nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

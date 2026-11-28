@@ -1,0 +1,19 @@
+# Local Wi-Fi and MQTT credentials for the SmartJenzSecurity sketch.
+SmartJenzSecurity/config.h
+SmartJenzSecurity/data/
+
+node_modules/
+dist/
+build/
+.env
+.env.local
+bin/
+obj/
+.vs/
+*.user
+.env
+.env.local
+config.local.php
+*.sql
+!SmartJenzSecurity/database/schema.sql
+.vscode/

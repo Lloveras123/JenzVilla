@@ -1,0 +1,14 @@
+.env
+.env.local
+node_modules/
+dist/
+build/
+config.local.php
+*.sql
+!database/schema.sql
+bin/
+obj/
+.vs/
+*.user
+data/store.json
+data/store.json.tmp
