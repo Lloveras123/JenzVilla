@@ -19,6 +19,9 @@ const database = mysql.createPool({
   database: databaseName,
   user: process.env.SMARTJENZ_DB_USER || "smartjenz_app",
   password: process.env.SMARTJENZ_DB_PASSWORD || "",
+  ssl: process.env.SMARTJENZ_DB_SSL === "false"
+    ? undefined
+    : { minVersion: "TLSv1.2", rejectUnauthorized: true },
   waitForConnections: true,
   connectionLimit: 5,
   charset: "utf8mb4",
@@ -419,12 +422,19 @@ function subscribeToPresenceEvents(request, response, session) {
   });
 }
 
-function setSessionCookie(response, token, maxAge = Math.floor(sessionLifetimeMs / 1000)) {
-  response.setHeader("Set-Cookie", `${sessionCookie}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}`);
+function isHttpsRequest(request) {
+  if (!request) return false;
+  const forwardedProto = String(request.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+  return forwardedProto === "https" || Boolean(request.socket && request.socket.encrypted);
 }
 
-function clearSessionCookie(response) {
-  setSessionCookie(response, "", 0);
+function setSessionCookie(response, token, maxAge = Math.floor(sessionLifetimeMs / 1000), secure = false) {
+  const secureAttr = secure ? "; Secure" : "";
+  response.setHeader("Set-Cookie", `${sessionCookie}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secureAttr}`);
+}
+
+function clearSessionCookie(response, secure = false) {
+  setSessionCookie(response, "", 0, secure);
 }
 
 function readCookie(request, name) {
@@ -443,14 +453,14 @@ function publicUser(user) {
   };
 }
 
-function createSession(user, response) {
+function createSession(user, response, secure = false) {
   for (const [token, session] of sessions) {
     if (session.expiresAt <= Date.now()) sessions.delete(token);
   }
   const token = crypto.randomBytes(32).toString("base64url");
   const csrf = crypto.randomBytes(24).toString("base64url");
   sessions.set(token, { userId: user.id, csrf, expiresAt: Date.now() + sessionLifetimeMs, lastSeenAt: Date.now() });
-  setSessionCookie(response, token);
+  setSessionCookie(response, token, Math.floor(sessionLifetimeMs / 1000), secure);
   publishPresenceChanges();
   return csrf;
 }
@@ -659,7 +669,7 @@ async function handleApi(request, response, pathname) {
     try {
       const body = await readJson(request);
       const user = await createUser(body, "admin");
-      const csrf = createSession(user, response);
+      const csrf = createSession(user, response, isHttpsRequest(request));
       sendJson(response, 201, { user: publicUser(user), csrf });
     } finally {
       setupInProgress = false;
@@ -685,7 +695,7 @@ async function handleApi(request, response, pathname) {
       throw new ApiError(401, "Username or password is incorrect.");
     }
     loginAttempts.delete(ip);
-    const csrf = createSession(user, response);
+    const csrf = createSession(user, response, isHttpsRequest(request));
     sendJson(response, 200, { user: publicUser(user), csrf });
     return;
   }
@@ -827,7 +837,7 @@ async function handleApi(request, response, pathname) {
   if (pathname === "/api/logout" && request.method === "POST") {
     sessions.delete(readCookie(request, sessionCookie));
     publishPresenceChanges();
-    clearSessionCookie(response);
+    clearSessionCookie(response, isHttpsRequest(request));
     sendJson(response, 200, { ok: true });
     return;
   }

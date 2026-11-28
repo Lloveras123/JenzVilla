@@ -62,13 +62,6 @@ CREATE TABLE IF NOT EXISTS settings (
   setting_value BOOLEAN NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-SET FOREIGN_KEY_CHECKS = 0;
-UPDATE users SET room_id = 'room-5' WHERE room_id = 'room-2';
-UPDATE alerts SET room_id = 'room-5' WHERE room_id = 'room-2';
-UPDATE devices SET room_id = 'room-5' WHERE room_id = 'room-2';
-UPDATE rooms SET id = 'room-5', name = 'Room 5', code = 'RM-005' WHERE id = 'room-2';
-SET FOREIGN_KEY_CHECKS = 1;
-
 INSERT INTO rooms (id, name, code, has_sensors) VALUES
   ('room-1', 'Room 1', 'RM-001', FALSE),
   ('room-5', 'Room 5', 'RM-005', FALSE),
@@ -77,6 +70,13 @@ ON DUPLICATE KEY UPDATE
   name = VALUES(name),
   code = VALUES(code),
   has_sensors = VALUES(has_sensors);
+
+-- Migrate the former Room 2 configuration to Room 5 before removing Room 2.
+-- Room 5 is created above first so all foreign-key updates remain valid.
+UPDATE users SET room_id = 'room-5' WHERE room_id = 'room-2';
+UPDATE alerts SET room_id = 'room-5' WHERE room_id = 'room-2';
+UPDATE devices SET room_id = 'room-5' WHERE room_id = 'room-2';
+DELETE FROM rooms WHERE id = 'room-2';
 
 INSERT INTO devices (id, room_id, name, device_type, pin_number) VALUES
   ('room-1-lock', 'room-1', 'Door lock relay', 'relay', 4),
